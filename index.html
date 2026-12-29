@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Σynth — Web-Based UTAU Vocal Editor</title>
+  <title>Σynth</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="container">
     <div class="card">
-      <h1>Σynth — web-based vocal synthesis!!</h1>
+      <h1>Σynth — web-based vocal synthesizer!! (for utaus)</h1>
       <p class="sub">v0.1 rough draft // click grid to add note • double-click note to edit lyric • right-click to delete</p>
 
       <div class="loaders">
         <div>
-          <strong>Load Voicebank Folder (unzipped):</strong><br><br>
-          <input type="file" id="vbInput" webkitdirectory multiple />
+          <strong>Load Voicebank (.zip):</strong><br><br>
+          <input type="file" id="vbInput" accept=".zip" />
           <div class="status" id="vbStatus">no voicebank loaded yet</div>
         </div>
         <div>
@@ -38,10 +38,11 @@
         <div class="keys" id="keys"></div>
         <div class="grid" id="grid"></div>
       </div>
-      <div class="hint">Tip: Load any CV UTAU voicebank folder</div>
+      <div class="hint">Tip: Load any CV UTAU voicebank .zip!</div>
     </div>
   </div>
 
+  <script src="https://cloudflare.com"></script>
   <script src="app.js"></script>
 </body>
 </html>
