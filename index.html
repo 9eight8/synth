@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Σynth — Web-Based UTAU Vocal Editor</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Σynth — web-based vocal synthesis!!</h1>
+      <p class="sub">v0.1 rough draft // click grid to add note • double-click note to edit lyric • right-click to delete</p>
+
+      <div class="loaders">
+        <div>
+          <strong>Load Voicebank Folder (unzipped):</strong><br><br>
+          <input type="file" id="vbInput" webkitdirectory multiple />
+          <div class="status" id="vbStatus">no voicebank loaded yet</div>
+        </div>
+        <div>
+          <strong>Import Sequence (.ust):</strong><br><br>
+          <input type="file" id="ustInput" accept=".ust" />
+          <div class="status" id="ustStatus">no .ust sequence loaded yet</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="controls">
+        <button class="primary" id="playBtn">▶ Play Track</button>
+        <button id="stopBtn">■ Stop</button>
+        <button id="clearBtn">Clear Notes</button>
+        <label>BPM: <input type="number" id="bpmInput" value="120" min="40" max="300" style="width:70px" /></label>
+      </div>
+
+      <div class="roll-wrap">
+        <div class="keys" id="keys"></div>
+        <div class="grid" id="grid"></div>
+      </div>
+      <div class="hint">Tip: Load any CV UTAU voicebank folder</div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
