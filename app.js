@@ -74,46 +74,59 @@ gridEl.onclick = (e) => {
 };
 
 document.getElementById("vbInput").onchange = async (e) => {
-  const files = Array.from(e.target.files);
+  const file = e.target.files.at(0);
+  if (!file) return;
+
   const status = document.getElementById("vbStatus");
-  status.textContent = "loading voicebank files...";
+  status.textContent = "unzipping voicebank...";
 
-  let wavCount = 0;
-  let otoCount = 0;
+  Object.keys(wavBuffers).forEach((k) => delete wavBuffers[k]);
+  Object.keys(otoMap).forEach((k) => delete otoMap[k]);
 
-  for (const file of files) {
-    const lower = file.name.toLowerCase();
-    if (lower.endsWith(".wav")) {
-      const arr = await file.arrayBuffer();
-      try {
-        wavBuffers[lower] = await audioCtx.decodeAudioData(arr);
-        wavCount++;
-      } catch (err) {}
-    } else if (lower === "oto.ini") {
-      const buf = await file.arrayBuffer();
-      let text = new TextDecoder("utf-8").decode(buf);
-      if (text.includes("\uFFFD")) {
-        text = new TextDecoder("shift-jis").decode(buf);
+  try {
+    const zip = await JSZip.loadAsync(file);
+    let wavCount = 0;
+    let otoCount = 0;
+
+    for (const [path, entry] of Object.entries(zip.files)) {
+      if (entry.dir) continue;
+      const baseName = path.split("/").pop().toLowerCase();
+
+      if (baseName.endsWith(".wav")) {
+        const arr = await entry.async("arraybuffer");
+        try {
+          wavBuffers[baseName] = await audioCtx.decodeAudioData(arr);
+          wavCount++;
+        } catch (err) {}
+      } else if (baseName === "oto.ini") {
+        const buf = await entry.async("arraybuffer");
+        let text = new TextDecoder("utf-8").decode(buf);
+        if (text.includes("\uFFFD")) {
+          text = new TextDecoder("shift-jis").decode(buf);
+        }
+        text.split(/\r?\n/).forEach((line) => {
+          if (!line.includes("=")) return;
+          const eqIdx = line.indexOf("=");
+          const wavFile = line.slice(0, eqIdx).split(/[/\\]/).pop();
+          const rest = line.slice(eqIdx + 1);
+          const parts = rest.split(",");
+          const alias = (parts.at(0) || wavFile.replace(/\.wav$/i, "")).trim();
+          const offset = parseFloat(parts.at(1)) || 0;
+          const preutterance = parseFloat(parts.at(4)) || 0;
+          otoMap[alias] = {
+            file: wavFile.trim().toLowerCase(),
+            offset: offset / 1000,
+            preutterance: preutterance / 1000
+          };
+          otoCount++;
+        });
       }
-      text.split(/\r?\n/).forEach((line) => {
-        if (!line.includes("=")) return;
-        const eqIdx = line.indexOf("=");
-        const wavFile = line.slice(0, eqIdx);
-        const rest = line.slice(eqIdx + 1);
-        const parts = rest.split(",");
-        const alias = (parts.at(0) || wavFile.replace(/\.wav$/i, "")).trim();
-        const offset = parseFloat(parts.at(1)) || 0;
-        const preutterance = parseFloat(parts.at(4)) || 0;
-        otoMap[alias] = {
-          file: wavFile.trim().toLowerCase(),
-          offset: offset / 1000,
-          preutterance: preutterance / 1000
-        };
-        otoCount++;
-      });
     }
+
+    status.textContent = `loaded ${wavCount} .wavs & ${otoCount} oto aliases from ${file.name}!`;
+  } catch (err) {
+    status.textContent = "error reading .zip file!";
   }
-  status.textContent = `loaded ${wavCount} .wavs & ${otoCount} oto aliases!`;
 };
 
 document.getElementById("ustInput").onchange = async (e) => {
